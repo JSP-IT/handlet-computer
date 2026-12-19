@@ -1,6 +1,8 @@
 # Handlet
 
 [![CI](https://github.com/JSP-IT/handlet-computer/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/JSP-IT/handlet-computer/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/JSP-IT/handlet-computer)](https://github.com/JSP-IT/handlet-computer/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Developer tools for [Handlet](https://handlet.eu), the battery-powered
 Raspberry Pi 4B case with a 5" screen, speaker, LED buttons and a 40-pin
@@ -47,13 +49,16 @@ copy them into your own projects.
 On the Pi:
 
 ```bash
-git clone <this-repo> ~/Handlet
+git clone https://github.com/JSP-IT/handlet-computer.git ~/Handlet
 cd ~/Handlet
 chmod +x tools/*/*.sh tools/*/*.py
 sudo tools/setup/bootstrap.sh     # packages, I2C/SPI/SSH, user groups
 sudo reboot
 tools/system/pi-info.sh           # health check
 ```
+
+Each [release](https://github.com/JSP-IT/handlet-computer/releases) also has the same files as
+`.tar.gz` and `.zip` archives, with a `SHA256SUMS` file for checking the download.
 
 From your development machine:
 
@@ -114,3 +119,8 @@ CI runs the same checks on Python 3.11 (Bookworm) and 3.13 (Trixie).
 `.gitattributes` makes `.sh`, `.py` and `.service` files keep LF line
 endings, so scripts edited on Windows still run on the Pi. If you see
 `/usr/bin/env: 'bash\r'`, run `sed -i 's/\r$//' <file>` on the Pi.
+
+## License
+
+[MIT](LICENSE). Changes are listed in the [changelog](CHANGELOG.md), and security issues are
+reported as described in [SECURITY.md](SECURITY.md).

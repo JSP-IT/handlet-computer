@@ -1,0 +1,85 @@
+name: Release
+
+# Publishes a GitHub release when a version tag (vMAJOR.MINOR.PATCH) is pushed.
+# The tag must point to a commit on main, CHANGELOG.md must have a section for
+# the version, and .github/release-notes-<tag>.md becomes the release body.
+# The release has .tar.gz and .zip archives of the tagged files and SHA256SUMS.
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Validate the tag, changelog and release notes
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -eu
+          if ! printf '%s' "$TAG" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "Tag must look like v1.2.3."
+            exit 1
+          fi
+          version="${TAG#v}"
+          git fetch --no-tags origin main:refs/remotes/origin/main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "Tag ${TAG} is not on main."
+            exit 1
+          fi
+          if ! grep -q "^## \[${version}\]" CHANGELOG.md; then
+            echo "CHANGELOG.md has no section for ${version}."
+            exit 1
+          fi
+          if [ ! -f ".github/release-notes-${TAG}.md" ]; then
+            echo "Missing .github/release-notes-${TAG}.md."
+            exit 1
+          fi
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements-dev.txt
+      - name: Ruff
+        run: ruff check .
+      - name: Tests (simulated GPIO)
+        run: pytest
+      - name: ShellCheck
+        run: shellcheck --severity=warning tools/*/*.sh
+
+      - name: Build archives and checksums
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -eu
+          name="handlet-computer-${TAG#v}"
+          mkdir dist
+          git archive --format=tar.gz --prefix="${name}/" -o "dist/${name}.tar.gz" "$GITHUB_SHA"
+          git archive --format=zip --prefix="${name}/" -o "dist/${name}.zip" "$GITHUB_SHA"
+          cd dist
+          sha256sum "${name}.tar.gz" "${name}.zip" > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -eu
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$TAG" \
+            --notes-file ".github/release-notes-${TAG}.md" dist/*

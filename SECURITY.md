@@ -10,7 +10,9 @@ We aim to acknowledge reports within 5 business days and will coordinate a fix a
 
 ## Supported versions
 
-There are no releases yet. Fixes go to the `main` branch.
+| Version | Supported |
+| --- | --- |
+| 0.1.x | Yes |
 
 ## Scope
 
