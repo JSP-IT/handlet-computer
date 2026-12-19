@@ -1,6 +1,6 @@
 # Handlet
 
-[![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
+[![CI](https://github.com/JSP-IT/handlet-computer/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/JSP-IT/handlet-computer/actions/workflows/ci.yml)
 
 Developer tools for [Handlet](https://handlet.eu), the battery-powered
 Raspberry Pi 4B case with a 5" screen, speaker, LED buttons and a 40-pin
