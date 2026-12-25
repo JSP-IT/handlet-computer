@@ -1,7 +1,8 @@
 name: Security
 
-# Secret scanning over the full history, on every change and weekly, so that new rules also reach old commits. It
-# complements GitHub's own secret scanning and push protection.
+# Secret scanning over the full history and an audit of the Python dependencies, on every change and weekly, so that new
+# rules and new advisories also reach old commits. They complement GitHub's own secret scanning, push protection and
+# Dependabot alerts.
 on:
   push:
     branches: [main]
@@ -34,3 +35,19 @@ jobs:
         run: |
           docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/repo:ro" "$GITLEAKS_IMAGE" \
             git /repo --config /repo/.gitleaks.toml --redact --no-banner --exit-code 1
+
+  dependencies:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: pip-audit
+        run: |
+          python -m pip install --disable-pip-version-check pip-audit
+          pip-audit -r requirements-dev.txt -r templates/python-app/requirements.txt
